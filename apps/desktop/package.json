@@ -12,6 +12,8 @@
   },
   "dependencies": {
     "@ecu-bench/bench-domain": "workspace:*",
+    "@ecu-bench/device-protocol": "workspace:*",
+    "@ecu-bench/vehicle-profiles": "workspace:*",
     "@heroui/react": "^3.0.0",
     "@heroui/styles": "^3.0.0",
     "react": "^19.0.0",

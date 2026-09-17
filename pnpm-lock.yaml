@@ -32,6 +32,12 @@ importers:
       '@ecu-bench/bench-domain':
         specifier: workspace:*
         version: link:../../packages/bench-domain
+      '@ecu-bench/device-protocol':
+        specifier: workspace:*
+        version: link:../../packages/device-protocol
+      '@ecu-bench/vehicle-profiles':
+        specifier: workspace:*
+        version: link:../../packages/vehicle-profiles
       '@heroui/react':
         specifier: ^3.0.0
         version: 3.2.5(@react-aria/i18n@3.13.1(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(@react-aria/ssr@3.10.1(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(@react-aria/utils@3.34.1(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(@react-spectrum/provider@3.11.1(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-aria-components@1.21.1(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-aria@3.52.1(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(tailwindcss@4.3.3)
@@ -84,6 +90,19 @@ importers:
 
   packages/bench-domain:
     dependencies:
+      zod:
+        specifier: ^4.0.0
+        version: 4.6.5
+    devDependencies:
+      vitest:
+        specifier: ^3.0.0
+        version: 3.2.7(@types/node@24.13.5)(jiti@2.7.0)(jsdom@26.1.0(supports-color@7.2.0))(lightningcss@1.32.0)(supports-color@7.2.0)
+
+  packages/device-protocol:
+    dependencies:
+      '@ecu-bench/bench-domain':
+        specifier: workspace:*
+        version: link:../bench-domain
       zod:
         specifier: ^4.0.0
         version: 4.6.5

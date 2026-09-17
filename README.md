@@ -7,6 +7,7 @@ Aplicación de escritorio para un banco de ECU. La primera entrega de software m
 - Fase 0: descubrimiento documentado en [`docs/requirements.md`](docs/requirements.md).
 - Fase 1: base Tauri 2 + React + Vite, interfaz inicial y dispositivo simulado.
 - Fase 2: dominio versionado, capacidades y un perfil CKP/CMP sintético para simulación. Véase [`docs/phase-2-validation.md`](docs/phase-2-validation.md).
+- Fase 3: [protocolo v1](docs/protocol/v1.md), simulador con capacidades, controles CKP/CMP y manejo de fallos. Véase [`docs/phase-3-validation.md`](docs/phase-3-validation.md).
 - Verificaciones de compilación y arranque: [`docs/phase-1-validation.md`](docs/phase-1-validation.md).
 - El Arduino Uno existente conserva su firmware. Windows lo enumeró en COM3 con VID 2341 y PID 0043 durante una comprobación de solo lectura; la revisión exacta y el protocolo del firmware siguen sin confirmar.
 
@@ -31,13 +32,14 @@ pnpm desktop:build   # Compila la aplicación nativa sin instalador
 pnpm format:check
 ```
 
-La pantalla indica siempre **modo simulado**. Conectar o desconectar el simulador no abre ningún puerto serial. La generación CKP/CMP y el protocolo real pertenecen a fases posteriores.
+La pantalla indica siempre **modo simulado**. Conectar o desconectar el simulador no abre ningún puerto serial. Puedes cargar el perfil sintético, aplicar RPM, iniciar y detener una secuencia lógica CKP/CMP. La comunicación serial real y la generación física pertenecen a fases posteriores.
 
 ## Estructura
 
 - `apps/desktop`: frontend React y shell Tauri.
 - `packages/bench-domain`: contrato mínimo de dispositivo y transporte.
 - `packages/vehicle-profiles`: perfil JSON sintético, validado al cargarlo.
+- `packages/device-protocol`: contrato, validadores y tramas JSON Lines v1.
 - `docs/decisions`: decisiones de arquitectura y preservación del firmware.
 
 No hay repositorios Git anidados, backend web ni base de datos.

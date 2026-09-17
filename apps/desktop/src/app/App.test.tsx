@@ -13,6 +13,23 @@ describe('simulated bench connection', () => {
     expect(screen.getByText('Sin señal activa')).toBeInTheDocument();
 
     fireEvent.click(
+      screen.getByRole('button', { name: 'Cargar perfil sintético' }),
+    );
+    expect(
+      await screen.findByText(/ESTADO SEGURO · PERFIL CARGADO/),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Aplicar RPM' }));
+    expect(
+      await screen.findByLabelText('Vista lógica simulada de CKP y CMP'),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Iniciar simulación' }));
+    expect(
+      await screen.findByText('Señal simulada activa'),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Detener simulación' }));
+    expect(await screen.findByText('Sin señal activa')).toBeInTheDocument();
+
+    fireEvent.click(
       screen.getByRole('button', { name: 'Desconectar simulador' }),
     );
     expect(
