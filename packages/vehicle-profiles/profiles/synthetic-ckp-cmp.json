@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "synthetic-ckp-cmp-8-1",
+  "displayName": "Demostración sintética CKP/CMP 8-1",
+  "profileKind": "ckp-cmp",
+  "intendedUse": "simulation-only",
+  "validationStatus": "synthetic",
+  "provenance": {
+    "sourceType": "synthetic",
+    "description": "Patrón inventado para pruebas de software; no representa ningún vehículo o ECU.",
+    "evidenceRefs": []
+  },
+  "requiredCapabilities": {
+    "ckpGenerator": true,
+    "cmpGenerator": true
+  },
+  "rpmRange": {
+    "minimum": 100,
+    "maximum": 1000
+  },
+  "signalProfile": {
+    "ckp": {
+      "slotsPerRevolution": 8,
+      "missingSlotIndices": [7],
+      "polarity": "active-high"
+    },
+    "cmp": {
+      "cycleRevolutions": 2,
+      "highSlotIndices": [2],
+      "polarity": "active-high"
+    }
+  }
+}

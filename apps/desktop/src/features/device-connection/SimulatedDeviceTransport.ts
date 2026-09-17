@@ -8,6 +8,10 @@ const simulatedDevice: BenchDevice = {
   id: 'signal-lab-simulator',
   displayName: 'SignalLab Simulator',
   mode: 'simulated',
+  capabilities: {
+    ckpGenerator: false,
+    cmpGenerator: false,
+  },
 };
 
 export class SimulatedDeviceTransport implements DeviceTransport {

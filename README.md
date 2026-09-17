@@ -6,6 +6,7 @@ Aplicación de escritorio para un banco de ECU. La primera entrega de software m
 
 - Fase 0: descubrimiento documentado en [`docs/requirements.md`](docs/requirements.md).
 - Fase 1: base Tauri 2 + React + Vite, interfaz inicial y dispositivo simulado.
+- Fase 2: dominio versionado, capacidades y un perfil CKP/CMP sintético para simulación. Véase [`docs/phase-2-validation.md`](docs/phase-2-validation.md).
 - Verificaciones de compilación y arranque: [`docs/phase-1-validation.md`](docs/phase-1-validation.md).
 - El Arduino Uno existente conserva su firmware. Windows lo enumeró en COM3 con VID 2341 y PID 0043 durante una comprobación de solo lectura; la revisión exacta y el protocolo del firmware siguen sin confirmar.
 
@@ -36,6 +37,7 @@ La pantalla indica siempre **modo simulado**. Conectar o desconectar el simulado
 
 - `apps/desktop`: frontend React y shell Tauri.
 - `packages/bench-domain`: contrato mínimo de dispositivo y transporte.
+- `packages/vehicle-profiles`: perfil JSON sintético, validado al cargarlo.
 - `docs/decisions`: decisiones de arquitectura y preservación del firmware.
 
 No hay repositorios Git anidados, backend web ni base de datos.
