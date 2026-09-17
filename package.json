@@ -6,9 +6,9 @@
   "packageManager": "pnpm@11.21.0",
   "scripts": {
     "dev": "pnpm --filter @ecu-bench/desktop dev",
-    "desktop:dev": "pnpm --filter @ecu-bench/desktop tauri dev",
+    "desktop:dev": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/desktop.ps1 dev",
     "build": "pnpm --filter @ecu-bench/desktop build",
-    "desktop:build": "pnpm --filter @ecu-bench/desktop tauri build",
+    "desktop:build": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/desktop.ps1 build",
     "lint": "eslint apps packages",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm --filter @ecu-bench/desktop test",

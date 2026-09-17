@@ -16,13 +16,17 @@ Se leyó el prompt completo, se inspeccionó el único directorio autorizado y s
 
 ## Riesgos y bloqueos
 
-| Tema | Efecto | Resolución necesaria |
-| --- | --- | --- |
-| Arduino Uno sin revisión confirmada y desconectado | No se puede afirmar microcontrolador, VID/PID ni compatibilidad de firmware | Fotografía o inspección de placa y chip; nueva enumeración cuando se conecte |
-| Fuente `.ino` ausente | No se puede conservar o adaptar el sketch original | Búsqueda autorizada; si falla, caracterización y reconstrucción futura |
-| Señal y electrónica sin medir | No se puede conectar con seguridad a una ECU ni declarar un perfil real como verificado | Documentar circuito y medir con instrumentos adecuados |
-| Rust y PlatformIO fuera de `PATH` | Preparación futura del entorno puede requerir instalación | Revisar al iniciar la fase que los necesite |
+| Tema                                               | Efecto                                                                                  | Resolución necesaria                                                         |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Arduino Uno sin revisión confirmada y desconectado | No se puede afirmar microcontrolador, VID/PID ni compatibilidad de firmware             | Fotografía o inspección de placa y chip; nueva enumeración cuando se conecte |
+| Fuente `.ino` ausente                              | No se puede conservar o adaptar el sketch original                                      | Búsqueda autorizada; si falla, caracterización y reconstrucción futura       |
+| Señal y electrónica sin medir                      | No se puede conectar con seguridad a una ECU ni declarar un perfil real como verificado | Documentar circuito y medir con instrumentos adecuados                       |
+| Rust y PlatformIO fuera de `PATH`                  | Preparación futura del entorno puede requerir instalación                               | Revisar al iniciar la fase que los necesite                                  |
 
 ## Límite de esta entrega
 
 La Fase 1 puede crear la aplicación con un dispositivo simulado después de la aprobación del usuario. Este cierre no autoriza instalar dependencias, iniciar el monorepo ni tocar la placa.
+
+## Actualización posterior — USB conectado
+
+El 2026-09-17, tras completar la base de la Fase 1, el usuario conectó la placa. Windows enumeró `USB Serial Device (COM3)` con VID `2341`, PID `0043` y estado `OK`. La revisión y el microcontrolador siguen sin confirmarse. Esta comprobación fue de solo lectura: no se abrió COM3 ni se intercambiaron mensajes con el firmware. Véase `docs/requirements.md` para el registro de observación.

@@ -6,8 +6,8 @@ Aplicación de escritorio para un banco de ECU. La primera entrega de software m
 
 - Fase 0: descubrimiento documentado en [`docs/requirements.md`](docs/requirements.md).
 - Fase 1: base Tauri 2 + React + Vite, interfaz inicial y dispositivo simulado.
-- Verificaciones y bloqueo de compilación nativa: [`docs/phase-1-validation.md`](docs/phase-1-validation.md).
-- El Arduino Uno existente conserva su firmware. Se desconoce la revisión exacta y aún no se ha conectado para identificar COM/VID/PID.
+- Verificaciones de compilación y arranque: [`docs/phase-1-validation.md`](docs/phase-1-validation.md).
+- El Arduino Uno existente conserva su firmware. Windows lo enumeró en COM3 con VID 2341 y PID 0043 durante una comprobación de solo lectura; la revisión exacta y el protocolo del firmware siguen sin confirmar.
 
 ## Requisitos de desarrollo en Windows
 
@@ -21,7 +21,7 @@ Desde la raíz:
 ```powershell
 pnpm install
 pnpm dev             # Vista web del mismo frontend, http://127.0.0.1:1420
-pnpm desktop:dev     # Ventana nativa Tauri, requiere Rust y C++ Build Tools
+pnpm desktop:dev     # Ventana nativa Tauri; usa Rust local si existe en .tools
 pnpm lint
 pnpm typecheck
 pnpm test
