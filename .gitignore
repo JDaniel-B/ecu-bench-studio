@@ -1,0 +1,10 @@
+node_modules/
+.pnpm-store/
+.tools/
+dist/
+coverage/
+*.tsbuildinfo
+apps/desktop/src-tauri/target/
+.env
+.env.*
+!.env.example

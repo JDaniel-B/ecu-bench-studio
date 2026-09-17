@@ -1,0 +1,368 @@
+@import 'tailwindcss';
+@import '@heroui/styles';
+
+:root {
+  font-family: Inter, 'Segoe UI', sans-serif;
+  color: #e9efff;
+  background: #080e1c;
+  font-synthesis: none;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-width: 320px;
+}
+button {
+  cursor: pointer;
+}
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+  background: radial-gradient(
+    circle at 75% 8%,
+    #172447 0,
+    #0b1428 37%,
+    #080e1c 72%
+  );
+}
+.sidebar {
+  width: 216px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  padding: 31px 20px 22px;
+  background: #090f1e;
+  border-right: 1px solid #1c2943;
+}
+.brand-mark {
+  width: 39px;
+  height: 39px;
+  border: 2px solid #5af0cf;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  transform: rotate(-9deg);
+  box-shadow: 0 0 24px #42dab63b;
+}
+.brand-mark span {
+  width: 16px;
+  height: 16px;
+  border: 3px solid #5af0cf;
+  border-radius: 50%;
+}
+.brand-title {
+  margin-top: 16px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.23em;
+  line-height: 1.35;
+}
+.brand-title strong {
+  color: #5af0cf;
+}
+.sidebar-divider {
+  height: 1px;
+  background: #26304a;
+  margin: 35px 0 22px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border-radius: 9px;
+  padding: 12px 13px;
+  font-size: 13px;
+  color: #9aabc9;
+}
+.nav-item.active {
+  background: #132743;
+  color: #dcfff6;
+  box-shadow: inset 3px 0 #5af0cf;
+}
+.nav-item.muted {
+  opacity: 0.55;
+}
+.nav-glyph {
+  font-size: 19px;
+  width: 22px;
+  text-align: center;
+}
+.sidebar-spacer {
+  flex: 1;
+}
+.sidebar-note {
+  color: #65738f;
+  font-size: 10px;
+  line-height: 1.7;
+  letter-spacing: 0.16em;
+}
+.sidebar-note strong {
+  color: #5af0cf;
+  font-size: 11px;
+}
+.workspace {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  padding: 0 clamp(25px, 5vw, 76px);
+}
+.topbar {
+  height: 81px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #263550;
+}
+.breadcrumb,
+.mode-tag,
+.eyebrow,
+.panel-heading,
+.device-caption,
+.signal-footer,
+.workspace-footer {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+.breadcrumb {
+  color: #b8c5df;
+}
+.breadcrumb span {
+  color: #53617c;
+  padding: 0 10px;
+}
+.mode-tag {
+  color: #5af0cf;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid #275c59;
+  background: #102a32;
+  border-radius: 100px;
+  padding: 10px 15px;
+}
+.mode-dot,
+.status-light {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #77859e;
+}
+.mode-dot,
+.status-light.online {
+  background: #5af0cf;
+  box-shadow: 0 0 10px #5af0cf;
+}
+.hero {
+  padding: 58px 0 44px;
+  max-width: 650px;
+}
+.eyebrow {
+  color: #5af0cf;
+}
+.hero h1 {
+  font-size: clamp(31px, 4vw, 51px);
+  letter-spacing: -0.055em;
+  line-height: 1.08;
+  margin: 17px 0 16px;
+}
+.hero p {
+  color: #99a9c8;
+  font-size: 15px;
+  line-height: 1.7;
+  margin: 0;
+}
+.panel-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(280px, 1fr));
+  gap: 20px;
+}
+.panel {
+  min-height: 375px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #2b3a58;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #15213a, #101a2e 65%);
+  padding: 25px;
+}
+.panel-heading {
+  display: flex;
+  justify-content: space-between;
+  color: #8ba0c2;
+}
+.panel-symbol {
+  font-size: 21px;
+  line-height: 0.7;
+  color: #5af0cf;
+}
+.device-orb {
+  width: 124px;
+  height: 124px;
+  position: absolute;
+  top: 76px;
+  right: 30px;
+  border: 1px solid #315a70;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  box-shadow:
+    0 0 0 15px #1e395143,
+    0 0 0 34px #233b4c22;
+}
+.device-orb::before,
+.device-orb::after {
+  content: '';
+  position: absolute;
+  border: 1px dashed #327681;
+  border-radius: 50%;
+  inset: 13px;
+}
+.device-orb::after {
+  inset: 30px;
+  border-style: solid;
+}
+.orb-core {
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: #66778e;
+  z-index: 1;
+}
+.orb-core.online {
+  background: #5af0cf;
+  box-shadow: 0 0 28px #5af0cf;
+}
+.device-details {
+  margin-top: 160px;
+}
+.device-caption {
+  color: #6e86a9;
+}
+.panel h2 {
+  font-size: 21px;
+  margin: 10px 0 9px;
+  letter-spacing: -0.025em;
+}
+.status-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #a5b5d1;
+  font-size: 12px;
+}
+.status-separator {
+  color: #5d6e8b;
+}
+.connection-button {
+  margin-top: 25px;
+  background: #5af0cf;
+  color: #071b22;
+  border-radius: 9px;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 11px 18px;
+  min-height: 42px;
+}
+.connection-button:hover {
+  background: #87ffe2;
+}
+.signal-empty {
+  height: 157px;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  gap: 15px;
+  opacity: 0.65;
+}
+.signal-empty span {
+  width: 7px;
+  height: 55px;
+  border-radius: 10px;
+  background: #345071;
+}
+.signal-empty span:nth-child(2) {
+  height: 85px;
+  background: #486585;
+}
+.signal-empty span:nth-child(3) {
+  height: 40px;
+}
+.signal-copy p {
+  color: #95a7c5;
+  line-height: 1.55;
+  max-width: 380px;
+  font-size: 13px;
+  margin: 0;
+}
+.signal-footer {
+  position: absolute;
+  bottom: 25px;
+  left: 25px;
+  right: 25px;
+  border-top: 1px solid #2a3d59;
+  padding-top: 17px;
+  color: #8092b0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.workspace-footer {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 36px 0 22px;
+  color: #61738f;
+}
+@media (max-width: 850px) {
+  .sidebar {
+    width: 76px;
+    align-items: center;
+    padding: 28px 10px;
+  }
+  .brand-title,
+  .sidebar-divider,
+  .nav-item,
+  .sidebar-note {
+    display: none;
+  }
+  .panel-grid {
+    grid-template-columns: 1fr;
+  }
+  .panel {
+    min-height: 335px;
+  }
+  .workspace-footer {
+    font-size: 8px;
+  }
+}
+@media (max-width: 500px) {
+  .sidebar {
+    display: none;
+  }
+  .topbar {
+    height: 65px;
+  }
+  .workspace {
+    padding: 0 20px;
+  }
+  .hero {
+    padding: 42px 0 34px;
+  }
+  .mode-tag {
+    font-size: 8px;
+    padding: 9px;
+  }
+  .device-orb {
+    width: 95px;
+    height: 95px;
+  }
+  .device-details {
+    margin-top: 140px;
+  }
+}
