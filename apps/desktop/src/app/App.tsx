@@ -4,13 +4,26 @@ import {
   type BenchDevice,
   type ConnectionState,
   type GenerationStatus,
+  type SignalGeneratorTransport,
 } from '@ecu-bench/bench-domain';
 import { syntheticCkpCmpProfile } from '@ecu-bench/vehicle-profiles';
-import { useState } from 'react';
+import { isTauri } from '@tauri-apps/api/core';
+import { useEffect, useState } from 'react';
+import {
+  listUnoPorts,
+  SerialDeviceTransport,
+} from '../features/device-connection/SerialDeviceTransport';
 import { SimulatedDeviceTransport } from '../features/device-connection/SimulatedDeviceTransport';
 
 export function App() {
-  const [transport] = useState(() => new SimulatedDeviceTransport());
+  const [transport, setTransport] = useState<SignalGeneratorTransport>(
+    () => new SimulatedDeviceTransport(),
+  );
+  const [mode, setMode] = useState<'simulated' | 'serial'>('simulated');
+  const [ports, setPorts] = useState<
+    { portName: string; displayName: string }[]
+  >([]);
+  const [selectedPort, setSelectedPort] = useState('');
   const [connectionState, setConnectionState] = useState<ConnectionState>(
     transport.getConnectionState(),
   );
@@ -19,30 +32,86 @@ export function App() {
   const [rpm, setRpm] = useState('600');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const native = isTauri();
 
-  async function run(action: () => Promise<void>) {
+  useEffect(() => {
+    if (mode !== 'serial') return;
+    let active = true;
+    listUnoPorts()
+      .then((found) => {
+        if (!active) return;
+        setPorts(found);
+        setSelectedPort((current) =>
+          found.some((port) => port.portName === current)
+            ? current
+            : (found[0]?.portName ?? ''),
+        );
+      })
+      .catch((reason) => {
+        if (active) setError(String(reason));
+      });
+    return () => {
+      active = false;
+    };
+  }, [mode]);
+
+  useEffect(() => {
+    if (mode !== 'serial' || connectionState !== 'connected') return;
+    if (!(transport instanceof SerialDeviceTransport)) return;
+    let active = true;
+    const timer = window.setInterval(() => {
+      transport.ping().catch((reason) => {
+        if (!active || transport.getConnectionState() === 'disconnected')
+          return;
+        window.clearInterval(timer);
+        setError(`Se perdió la conexión: ${String(reason)}`);
+        setDevice(null);
+        setGeneration(null);
+        setConnectionState('error');
+      });
+    }, 500);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [mode, connectionState, transport]);
+
+  async function run(
+    action: () => Promise<void>,
+    activeTransport: SignalGeneratorTransport = transport,
+  ) {
     setBusy(true);
     setError(null);
     try {
       await action();
       setGeneration(
-        transport.getConnectionState() === 'connected'
-          ? await transport.getStatus()
+        activeTransport.getConnectionState() === 'connected'
+          ? await activeTransport.getStatus()
           : null,
       );
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Ocurrió un error');
-      if (transport.getConnectionState() !== 'connected') {
+      setError(reason instanceof Error ? reason.message : String(reason));
+      if (activeTransport.getConnectionState() !== 'connected') {
         setDevice(null);
         setGeneration(null);
       }
     } finally {
-      setConnectionState(transport.getConnectionState());
+      setConnectionState(activeTransport.getConnectionState());
       setBusy(false);
     }
   }
 
   async function toggleConnection() {
+    if (mode === 'serial' && connectionState !== 'connected') {
+      if (!selectedPort) {
+        setError('No se encontró un Arduino Uno compatible');
+        return;
+      }
+      const real = new SerialDeviceTransport(selectedPort);
+      setTransport(real);
+      await run(async () => setDevice(await real.connect()), real);
+      return;
+    }
     await run(async () => {
       if (connectionState === 'connected') {
         await transport.disconnect();
@@ -99,7 +168,7 @@ export function App() {
         <div className="sidebar-note">
           ENTORNO DE TRABAJO
           <br />
-          <strong>SIMULACIÓN</strong>
+          <strong>{mode === 'serial' ? 'ARDUINO USB' : 'SIMULACIÓN'}</strong>
         </div>
       </aside>
 
@@ -109,7 +178,8 @@ export function App() {
             BANCO <span>/</span> VISTA GENERAL
           </div>
           <div className="mode-tag">
-            <span className="mode-dot" /> MODO SIMULADO
+            <span className="mode-dot" />{' '}
+            {mode === 'serial' ? 'MODO ARDUINO USB' : 'MODO SIMULADO'}
           </div>
         </header>
 
@@ -117,8 +187,9 @@ export function App() {
           <div className="eyebrow">SIGNALLAB / CKP + CMP</div>
           <h1 id="page-title">Tu banco, bajo control.</h1>
           <p>
-            Prueba el flujo CKP/CMP con un perfil sintético y un dispositivo
-            simulado.
+            {mode === 'serial'
+              ? 'Comprueba la conexión USB real mediante el LED integrado del Arduino Uno.'
+              : 'Prueba el flujo CKP/CMP con un perfil sintético y un dispositivo simulado.'}
           </p>
         </section>
 
@@ -127,6 +198,47 @@ export function App() {
             <div className="panel-heading">
               <span>01 / DISPOSITIVO</span>
               <span className="panel-symbol">⌘</span>
+            </div>
+            <div className="connection-selector">
+              <label htmlFor="connection-mode">Modo de conexión</label>
+              <select
+                id="connection-mode"
+                value={mode}
+                disabled={connected || busy}
+                onChange={(event) => {
+                  const next = event.target.value as 'simulated' | 'serial';
+                  setMode(next);
+                  setConnectionState('disconnected');
+                  setDevice(null);
+                  setGeneration(null);
+                  setError(null);
+                  if (next === 'simulated')
+                    setTransport(new SimulatedDeviceTransport());
+                }}
+              >
+                <option value="simulated">Simulador</option>
+                {native && <option value="serial">Arduino Uno USB</option>}
+              </select>
+              {mode === 'serial' && (
+                <>
+                  <label htmlFor="serial-port">Puerto del Arduino</label>
+                  <select
+                    id="serial-port"
+                    value={selectedPort}
+                    disabled={connected || busy}
+                    onChange={(event) => setSelectedPort(event.target.value)}
+                  >
+                    {ports.length === 0 && (
+                      <option value="">Sin Uno detectado</option>
+                    )}
+                    {ports.map((port) => (
+                      <option key={port.portName} value={port.portName}>
+                        {port.displayName}
+                      </option>
+                    ))}
+                  </select>
+                </>
+              )}
             </div>
             <div className="device-orb" aria-hidden="true">
               <span className={connected ? 'orb-core online' : 'orb-core'} />
@@ -140,7 +252,7 @@ export function App() {
                 />
                 <span>{connected ? 'Conectado' : 'Desconectado'}</span>
                 <span className="status-separator">·</span>
-                <span>Simulado</span>
+                <span>{mode === 'serial' ? selectedPort : 'Simulado'}</span>
               </div>
             </div>
             <Button
@@ -148,8 +260,20 @@ export function App() {
               onPress={toggleConnection}
               isDisabled={busy}
             >
-              {connected ? 'Desconectar simulador' : 'Conectar simulador'}
+              {connected
+                ? mode === 'serial'
+                  ? 'Desconectar Arduino'
+                  : 'Desconectar simulador'
+                : mode === 'serial'
+                  ? 'Conectar Arduino'
+                  : 'Conectar simulador'}
             </Button>
+            {mode === 'serial' && (
+              <p className="hardware-note">
+                El LED integrado se enciende al conectar y se apaga al
+                desconectar. La app envía comandos de sesión, sin activar D8/D9.
+              </p>
+            )}
           </article>
 
           <article className="panel signal-panel">
@@ -174,53 +298,60 @@ export function App() {
                 de dos vueltas. No representa un vehículo real.
               </p>
             </div>
-            <div className="signal-controls">
-              <Button
-                onPress={loadProfile}
-                isDisabled={
-                  !connected || busy || generation?.state === 'running'
-                }
-              >
-                Cargar perfil sintético
-              </Button>
-              <label htmlFor="rpm-input">RPM solicitadas (100–1000)</label>
-              <input
-                id="rpm-input"
-                type="number"
-                min="100"
-                max="1000"
-                step="1"
-                value={rpm}
-                onChange={(event) => setRpm(event.target.value)}
-                disabled={!connected || busy || !generation?.profileId}
-              />
-              <Button
-                onPress={applyRpm}
-                isDisabled={!connected || busy || !generation?.profileId}
-              >
-                Aplicar RPM
-              </Button>
-              <Button
-                onPress={() => run(() => transport.startGeneration())}
-                isDisabled={
-                  !connected ||
-                  busy ||
-                  generation?.requestedRpm === null ||
-                  !generation?.profileId ||
-                  generation.state === 'running'
-                }
-              >
-                Iniciar simulación
-              </Button>
-              <Button
-                onPress={() => run(() => transport.stopGeneration())}
-                isDisabled={
-                  !connected || busy || generation?.state !== 'running'
-                }
-              >
-                Detener simulación
-              </Button>
-            </div>
+            {mode === 'simulated' ? (
+              <div className="signal-controls">
+                <Button
+                  onPress={loadProfile}
+                  isDisabled={
+                    !connected || busy || generation?.state === 'running'
+                  }
+                >
+                  Cargar perfil sintético
+                </Button>
+                <label htmlFor="rpm-input">RPM solicitadas (100–1000)</label>
+                <input
+                  id="rpm-input"
+                  type="number"
+                  min="100"
+                  max="1000"
+                  step="1"
+                  value={rpm}
+                  onChange={(event) => setRpm(event.target.value)}
+                  disabled={!connected || busy || !generation?.profileId}
+                />
+                <Button
+                  onPress={applyRpm}
+                  isDisabled={!connected || busy || !generation?.profileId}
+                >
+                  Aplicar RPM
+                </Button>
+                <Button
+                  onPress={() => run(() => transport.startGeneration())}
+                  isDisabled={
+                    !connected ||
+                    busy ||
+                    generation?.requestedRpm === null ||
+                    !generation?.profileId ||
+                    generation.state === 'running'
+                  }
+                >
+                  Iniciar simulación
+                </Button>
+                <Button
+                  onPress={() => run(() => transport.stopGeneration())}
+                  isDisabled={
+                    !connected || busy || generation?.state !== 'running'
+                  }
+                >
+                  Detener simulación
+                </Button>
+              </div>
+            ) : (
+              <p className="hardware-note">
+                La generación física CKP/CMP espera una prueba eléctrica sin
+                ECU.
+              </p>
+            )}
             {preview && (
               <div
                 className="signal-preview"
@@ -266,7 +397,11 @@ export function App() {
 
         <footer className="workspace-footer">
           <span>ECU BENCH STUDIO</span>
-          <span>SIMULACIÓN LOCAL · SIN HARDWARE CONECTADO</span>
+          <span>
+            {mode === 'serial'
+              ? 'ARDUINO USB · PRUEBA DE LED Y PROTOCOLO'
+              : 'SIMULACIÓN LOCAL · SIN HARDWARE CONECTADO'}
+          </span>
         </footer>
       </main>
     </div>

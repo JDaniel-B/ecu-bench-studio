@@ -65,6 +65,11 @@ export const RequestSchema = z.discriminatedUnion('command', [
   }),
   z.strictObject({
     ...requestBase,
+    command: z.literal('close_session'),
+    payload: emptyPayload,
+  }),
+  z.strictObject({
+    ...requestBase,
     command: z.literal('get_status'),
     payload: emptyPayload,
   }),
@@ -129,6 +134,7 @@ export const ResponseDataSchemas = {
   set_rpm: GenerationStatusSchema,
   start_generation: GenerationStatusSchema,
   stop_generation: GenerationStatusSchema,
+  close_session: GenerationStatusSchema,
   get_status: GenerationStatusSchema,
   ping: z.strictObject({ alive: z.literal(true) }),
 } as const;

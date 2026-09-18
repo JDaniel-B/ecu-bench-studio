@@ -1,6 +1,6 @@
 # ECU Bench Studio
 
-Aplicación de escritorio para un banco de ECU. La primera entrega de software muestra **SignalLab CKP/CMP** y permite conectar un controlador **simulado**. No genera señales ni se comunica todavía con un Arduino real.
+Aplicación de escritorio para un banco de ECU. SignalLab CKP/CMP dispone de un simulador y de una conexión USB inicial con un Arduino Uno. El modo Arduino prueba el LED integrado y el protocolo; las salidas físicas CKP/CMP permanecen deshabilitadas en la interfaz hasta una validación eléctrica.
 
 ## Estado
 
@@ -9,7 +9,8 @@ Aplicación de escritorio para un banco de ECU. La primera entrega de software m
 - Fase 2: dominio versionado, capacidades y un perfil CKP/CMP sintético para simulación. Véase [`docs/phase-2-validation.md`](docs/phase-2-validation.md).
 - Fase 3: [protocolo v1](docs/protocol/v1.md), simulador con capacidades, controles CKP/CMP y manejo de fallos. Véase [`docs/phase-3-validation.md`](docs/phase-3-validation.md).
 - Verificaciones de compilación y arranque: [`docs/phase-1-validation.md`](docs/phase-1-validation.md).
-- El Arduino Uno existente conserva su firmware. Windows lo enumeró en COM3 con VID 2341 y PID 0043 durante una comprobación de solo lectura; la revisión exacta y el protocolo del firmware siguen sin confirmar.
+- Fase 4: [firmware nuevo para Uno](firmware/bench-controller/README.md) cargado por USB tras autorización expresa; firma `1E 95 0F` y verificación de flash correctas. Véase [validación de Fase 4](docs/phase-4-validation.md).
+- Integración USB inicial de la app: selección del Uno, handshake, keepalive y cierre explícito de sesión para el LED integrado. Véase [validación del LED desde la app](docs/usb-led-validation.md).
 
 ## Requisitos de desarrollo en Windows
 
@@ -32,7 +33,7 @@ pnpm desktop:build   # Compila la aplicación nativa sin instalador
 pnpm format:check
 ```
 
-La pantalla indica siempre **modo simulado**. Conectar o desconectar el simulador no abre ningún puerto serial. Puedes cargar el perfil sintético, aplicar RPM, iniciar y detener una secuencia lógica CKP/CMP. La comunicación serial real y la generación física pertenecen a fases posteriores.
+La pantalla inicia en **modo simulado**; ese modo no abre ningún puerto serial y permite probar el perfil CKP/CMP sintético. En la app nativa puedes seleccionar **Arduino Uno USB**, elegir el puerto y pulsar **Conectar Arduino** para enviar `hello` y encender el LED integrado. **Desconectar Arduino** envía `close_session` y lo apaga. La versión web de desarrollo solo ofrece el simulador. En modo USB, los controles de generación física están deshabilitados.
 
 ## Estructura
 
@@ -40,6 +41,7 @@ La pantalla indica siempre **modo simulado**. Conectar o desconectar el simulado
 - `packages/bench-domain`: contrato mínimo de dispositivo y transporte.
 - `packages/vehicle-profiles`: perfil JSON sintético, validado al cargarlo.
 - `packages/device-protocol`: contrato, validadores y tramas JSON Lines v1.
+- `firmware/bench-controller`: firmware PlatformIO para Uno; LED de sesión y motor CKP/CMP basado en Timer1.
 - `docs/decisions`: decisiones de arquitectura y preservación del firmware.
 
 No hay repositorios Git anidados, backend web ni base de datos.

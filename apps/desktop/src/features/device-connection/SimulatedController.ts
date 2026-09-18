@@ -182,6 +182,9 @@ export class SimulatedController {
       case 'stop_generation':
         this.running = false;
         return this.getStatus();
+      case 'close_session':
+        this.reset();
+        return this.getStatus();
     }
   }
 }

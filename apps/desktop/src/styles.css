@@ -238,7 +238,33 @@ button {
   box-shadow: 0 0 28px #5af0cf;
 }
 .device-details {
-  margin-top: 160px;
+  margin-top: 120px;
+}
+.connection-selector {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  max-width: 200px;
+}
+.connection-selector label {
+  width: 100%;
+  color: #a5b5d1;
+  font-size: 12px;
+}
+.connection-selector select {
+  width: 100%;
+  border: 1px solid #45617e;
+  border-radius: 8px;
+  background: #091629;
+  color: #e9efff;
+  padding: 9px;
+}
+.hardware-note {
+  color: #95a7c5;
+  font-size: 12px;
+  line-height: 1.5;
 }
 .device-caption {
   color: #6e86a9;
