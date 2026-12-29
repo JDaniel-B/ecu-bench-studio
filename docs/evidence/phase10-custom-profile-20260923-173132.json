@@ -1,0 +1,43 @@
+{
+  "kind": "usb-custom-profile-validation-not-pin-measurement",
+  "startedAtUtc": "2026-09-23T17:31:29.189338+00:00",
+  "port": "COM3",
+  "outputsStarted": true,
+  "started": {
+    "state": "running",
+    "profileId": "infiniti-fx35-pbib3459e-reference",
+    "requestedRpm": 600
+  },
+  "stopped": {
+    "state": "profile-loaded",
+    "profileId": "infiniti-fx35-pbib3459e-reference",
+    "requestedRpm": 600
+  },
+  "firmwareVersion": "0.4.0",
+  "capabilities": {
+    "ckpGenerator": true,
+    "cmpGenerator": true,
+    "cmpChannelCount": 2,
+    "supportedRpmRange": {
+      "minimum": 100,
+      "maximum": 1000
+    }
+  },
+  "loaded": {
+    "state": "profile-loaded",
+    "profileId": "infiniti-fx35-pbib3459e-reference",
+    "requestedRpm": null
+  },
+  "configured": {
+    "state": "profile-loaded",
+    "profileId": "infiniti-fx35-pbib3459e-reference",
+    "requestedRpm": 600
+  },
+  "finalStatus": {
+    "state": "idle",
+    "profileId": null,
+    "requestedRpm": null
+  },
+  "result": "pass",
+  "finishedAtUtc": "2026-09-23T17:31:32.165420+00:00"
+}

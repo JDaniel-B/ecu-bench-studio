@@ -16,6 +16,7 @@ import {
 export const simulatedCapabilities: DeviceCapabilities = {
   ckpGenerator: true,
   cmpGenerator: true,
+  cmpChannelCount: 2,
   supportedRpmRange: { minimum: 100, maximum: 5000 },
 };
 

@@ -43,6 +43,7 @@ export class SimulatedDeviceTransport implements SignalGeneratorTransport {
         id: hello.deviceId,
         displayName: hello.displayName,
         mode: 'simulated',
+        firmwareVersion: hello.firmwareVersion,
         capabilities: hello.capabilities,
       };
       this.state = 'connected';

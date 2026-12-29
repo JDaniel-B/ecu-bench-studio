@@ -20,6 +20,7 @@ export const DeviceCapabilitiesSchema = z
   .strictObject({
     ckpGenerator: z.boolean(),
     cmpGenerator: z.boolean(),
+    cmpChannelCount: z.number().int().min(0).max(2).optional(),
     supportedRpmRange: RpmRangeSchema.optional(),
   })
   .refine(
@@ -36,6 +37,7 @@ export const BenchDeviceSchema = z.strictObject({
   id: z.string().min(1),
   displayName: z.string().min(1),
   mode: z.enum(['simulated', 'serial']),
+  firmwareVersion: z.string().min(1).optional(),
   capabilities: DeviceCapabilitiesSchema,
 });
 

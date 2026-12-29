@@ -10,6 +10,7 @@ volatile bool firstHalf = true;
 volatile bool isRunning = false;
 constexpr uint8_t CKP_BIT = PB0;  // D8
 constexpr uint8_t CMP_BIT = PB1;  // D9
+constexpr uint8_t CMP2_BIT = PB2;  // D10
 }  // namespace
 
 void SignalEngine::begin() {
@@ -23,9 +24,9 @@ void SignalEngine::configure(const SignalConfig& config) {
 }
 
 bool SignalEngine::setRpm(uint16_t rpm) {
-  if (activeConfig.slotsPerRevolution < 2 || rpm < 100 || rpm > 1000) return false;
-  const uint32_t divisor = static_cast<uint32_t>(rpm) * activeConfig.slotsPerRevolution * 2UL;
-  const uint32_t ticks = (F_CPU / 64UL) * 60UL / divisor;
+  if (activeConfig.cycleUnits < 2 || rpm < 100 || rpm > 1000) return false;
+  const uint32_t divisor = static_cast<uint32_t>(rpm) * activeConfig.cycleUnits * 2UL;
+  const uint32_t ticks = (F_CPU / 64UL) * 60UL * activeConfig.cycleRevolutions / divisor;
   if (ticks < 50 || ticks > 65535UL) return false;
   noInterrupts();
   halfSlotTicks = static_cast<uint16_t>(ticks);
@@ -34,12 +35,12 @@ bool SignalEngine::setRpm(uint16_t rpm) {
 }
 
 bool SignalEngine::start() {
-  if (activeConfig.slotsPerRevolution < 2 || halfSlotTicks == 0) return false;
+  if (activeConfig.cycleUnits < 2 || halfSlotTicks == 0) return false;
   noInterrupts();
   slotIndex = 0;
   firstHalf = true;
-  PORTB &= ~(_BV(CKP_BIT) | _BV(CMP_BIT));
-  DDRB |= _BV(CKP_BIT) | _BV(CMP_BIT);
+  PORTB &= ~(_BV(CKP_BIT) | _BV(CMP_BIT) | _BV(CMP2_BIT));
+  DDRB |= _BV(CKP_BIT) | _BV(CMP_BIT) | _BV(CMP2_BIT);
   updatePins(0, true);
   TCCR1A = 0;
   TCCR1B = 0;
@@ -57,8 +58,8 @@ void SignalEngine::stop() {
   noInterrupts();
   TIMSK1 = 0;
   TCCR1B = 0;
-  PORTB &= ~(_BV(CKP_BIT) | _BV(CMP_BIT));
-  DDRB &= ~(_BV(CKP_BIT) | _BV(CMP_BIT));
+  PORTB &= ~(_BV(CKP_BIT) | _BV(CMP_BIT) | _BV(CMP2_BIT));
+  DDRB &= ~(_BV(CKP_BIT) | _BV(CMP_BIT) | _BV(CMP2_BIT));
   isRunning = false;
   interrupts();
 }
@@ -75,11 +76,15 @@ bool SignalEngine::bitIsSet(const uint8_t* bits, uint8_t index) {
 }
 
 void SignalEngine::updatePins(uint8_t slot, bool isFirstHalf) {
-  const bool ckpHigh = isFirstHalf && !bitIsSet(activeConfig.missing, slot % activeConfig.slotsPerRevolution);
+  const bool ckpHigh = bitIsSet(activeConfig.ckpHigh, slot) &&
+                       (!activeConfig.pulseCkp || isFirstHalf);
   const bool cmpHigh = bitIsSet(activeConfig.cmpHigh, slot);
-  uint8_t port = PORTB & ~(_BV(CKP_BIT) | _BV(CMP_BIT));
+  const bool cmp2High = bitIsSet(activeConfig.cmp2High, slot);
+  uint8_t port =
+      PORTB & ~(_BV(CKP_BIT) | _BV(CMP_BIT) | _BV(CMP2_BIT));
   if (ckpHigh) port |= _BV(CKP_BIT);
   if (cmpHigh) port |= _BV(CMP_BIT);
+  if (cmp2High) port |= _BV(CMP2_BIT);
   PORTB = port;
 }
 
@@ -90,7 +95,7 @@ void SignalEngine::onCompare() {
   } else {
     firstHalf = true;
     const uint8_t next = slotIndex + 1;
-    slotIndex = next >= activeConfig.slotsPerRevolution * 2 ? 0 : next;
+    slotIndex = next >= activeConfig.cycleUnits ? 0 : next;
     updatePins(slotIndex, true);
   }
   OCR1A = halfSlotTicks - 1;

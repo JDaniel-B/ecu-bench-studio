@@ -90,6 +90,7 @@ describe('versioned CKP/CMP profile validation', () => {
         year: 2020,
         engine: 'Example',
         ecu: 'Example',
+        identificationStatus: 'user-reported',
       },
     };
     expect(BenchProfileSchema.safeParse(claimedVehicle).success).toBe(false);
@@ -114,6 +115,32 @@ describe('versioned CKP/CMP profile validation', () => {
     expect(BenchProfileSchema.safeParse(relabeledSynthetic).success).toBe(
       false,
     );
+  });
+
+  it('rejects timed patterns with repeated or out-of-range unit indices', () => {
+    const timed = {
+      ...makeSyntheticProfile(),
+      id: 'documented-example',
+      intendedUse: 'isolated-bench-only',
+      validationStatus: 'experimental',
+      provenance: {
+        sourceType: 'documented',
+        description: 'Sketch example without physical capture',
+        evidenceRefs: ['docs/legacy-sketch-analysis.md'],
+      },
+      signalProfile: {
+        kind: 'timed-units',
+        cycleUnits: 21,
+        cycleRevolutions: 1,
+        ckp: { mode: 'level-on', highUnitIndices: [1, 1] },
+        cmpHighUnitIndices: [0],
+      },
+    };
+    expect(BenchProfileSchema.safeParse(timed).success).toBe(false);
+    timed.signalProfile.ckp.highUnitIndices = [1, 21];
+    expect(BenchProfileSchema.safeParse(timed).success).toBe(false);
+    timed.signalProfile.ckp.highUnitIndices = [1, 2];
+    expect(BenchProfileSchema.safeParse(timed).success).toBe(true);
   });
 });
 

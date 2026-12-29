@@ -4,6 +4,7 @@ import type { BenchProfile } from './profile';
 export type CompatibilityIssueCode =
   | 'ckp-generator-unavailable'
   | 'cmp-generator-unavailable'
+  | 'cmp-channel-count-insufficient'
   | 'rpm-range-unavailable'
   | 'rpm-range-insufficient';
 
@@ -23,6 +24,14 @@ export function checkProfileCompatibility(
   }
   if (profile.requiredCapabilities.cmpGenerator && !capabilities.cmpGenerator) {
     issues.push('cmp-generator-unavailable');
+  }
+  const requiredCmpChannels =
+    profile.requiredCapabilities.cmpChannels ??
+    (profile.requiredCapabilities.cmpGenerator ? 1 : 0);
+  const availableCmpChannels =
+    capabilities.cmpChannelCount ?? (capabilities.cmpGenerator ? 1 : 0);
+  if (capabilities.cmpGenerator && requiredCmpChannels > availableCmpChannels) {
+    issues.push('cmp-channel-count-insufficient');
   }
   if (!capabilities.supportedRpmRange) {
     issues.push('rpm-range-unavailable');

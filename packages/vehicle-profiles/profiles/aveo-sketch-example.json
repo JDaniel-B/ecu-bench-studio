@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "aveo-sketch-example",
+  "displayName": "Ejemplo Aveo · 57 pulsos + pausa",
+  "profileKind": "ckp-cmp",
+  "intendedUse": "isolated-bench-only",
+  "validationStatus": "experimental",
+  "vehicle": {
+    "make": "Chevrolet",
+    "model": "Aveo",
+    "year": 2004,
+    "identificationStatus": "user-reported"
+  },
+  "provenance": {
+    "sourceType": "documented",
+    "description": "Secuencia lógica deducida del sketch se_al_ckp_aveo1.ino aportado por el usuario, quien la asocia con un Chevrolet Aveo 2004. Motor, ECU, fase CMP y equivalencia vehicular no confirmados. Un ciclo se trata como una vuelta solo para calcular RPM de banco.",
+    "evidenceRefs": ["docs/legacy-sketch-analysis.md"]
+  },
+  "requiredCapabilities": {
+    "ckpGenerator": true,
+    "cmpGenerator": false
+  },
+  "rpmRange": { "minimum": 100, "maximum": 1000 },
+  "signalProfile": {
+    "kind": "timed-units",
+    "cycleUnits": 59,
+    "cycleRevolutions": 1,
+    "ckp": { "mode": "pulse-except", "inactiveUnitIndices": [57, 58] },
+    "cmpHighUnitIndices": []
+  }
+}

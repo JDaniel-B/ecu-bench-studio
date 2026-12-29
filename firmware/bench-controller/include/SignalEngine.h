@@ -4,9 +4,13 @@
 
 struct SignalConfig {
   static const uint8_t MAX_SLOTS = 60;
-  uint8_t slotsPerRevolution = 0;
-  uint8_t missing[(MAX_SLOTS + 7) / 8] = {};
-  uint8_t cmpHigh[(MAX_SLOTS * 2 + 7) / 8] = {};
+  static const uint8_t MAX_UNITS = MAX_SLOTS * 2;
+  uint8_t cycleUnits = 0;
+  uint8_t cycleRevolutions = 0;
+  bool pulseCkp = true;
+  uint8_t ckpHigh[(MAX_UNITS + 7) / 8] = {};
+  uint8_t cmpHigh[(MAX_UNITS + 7) / 8] = {};
+  uint8_t cmp2High[(MAX_UNITS + 7) / 8] = {};
 };
 
 class SignalEngine {

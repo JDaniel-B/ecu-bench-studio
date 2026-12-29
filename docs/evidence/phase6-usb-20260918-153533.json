@@ -1,0 +1,89 @@
+{
+  "kind": "usb-command-validation-not-pin-measurement",
+  "startedAtUtc": "2026-09-18T15:35:21.509816+00:00",
+  "port": "COM3",
+  "vid": 9025,
+  "pid": 67,
+  "profileId": "synthetic-ckp-cmp-8-1",
+  "checks": [
+    {
+      "check": "rpm-start-stop",
+      "requestedRpm": 100,
+      "runningStatus": {
+        "state": "running",
+        "profileId": "synthetic-ckp-cmp-8-1",
+        "requestedRpm": 100
+      },
+      "stoppedStatus": {
+        "state": "profile-loaded",
+        "profileId": "synthetic-ckp-cmp-8-1",
+        "requestedRpm": 100
+      },
+      "result": "pass"
+    },
+    {
+      "check": "rpm-start-stop",
+      "requestedRpm": 600,
+      "runningStatus": {
+        "state": "running",
+        "profileId": "synthetic-ckp-cmp-8-1",
+        "requestedRpm": 600
+      },
+      "stoppedStatus": {
+        "state": "profile-loaded",
+        "profileId": "synthetic-ckp-cmp-8-1",
+        "requestedRpm": 600
+      },
+      "result": "pass"
+    },
+    {
+      "check": "rpm-start-stop",
+      "requestedRpm": 1000,
+      "runningStatus": {
+        "state": "running",
+        "profileId": "synthetic-ckp-cmp-8-1",
+        "requestedRpm": 1000
+      },
+      "stoppedStatus": {
+        "state": "profile-loaded",
+        "profileId": "synthetic-ckp-cmp-8-1",
+        "requestedRpm": 1000
+      },
+      "result": "pass"
+    },
+    {
+      "check": "running-session-timeout",
+      "response": {
+        "protocolVersion": 1,
+        "requestId": "phase6-18",
+        "status": "error",
+        "error": {
+          "code": "INVALID_STATE",
+          "message": "Send hello first"
+        }
+      },
+      "result": "pass"
+    },
+    {
+      "check": "port-close-reopen",
+      "statusAfterReopen": {
+        "state": "idle",
+        "profileId": null,
+        "requestedRpm": null
+      },
+      "result": "pass"
+    },
+    {
+      "check": "explicit-close",
+      "status": {
+        "state": "idle",
+        "profileId": null,
+        "requestedRpm": null
+      },
+      "result": "pass"
+    }
+  ],
+  "firmwareVersion": "0.1.0",
+  "result": "pass",
+  "finishedAtUtc": "2026-09-18T15:35:33.194046+00:00"
+}

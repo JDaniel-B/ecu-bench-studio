@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "g4js-sketch-example",
+  "displayName": "Ejemplo G4JS · secuencia D6/D5",
+  "profileKind": "ckp-cmp",
+  "intendedUse": "isolated-bench-only",
+  "validationStatus": "experimental",
+  "vehicle": {
+    "make": "Kia",
+    "model": "Sportage",
+    "year": 2005,
+    "identificationStatus": "user-reported"
+  },
+  "provenance": {
+    "sourceType": "documented",
+    "description": "Secuencia de 21 unidades deducida del sketch G4JS_Hyundai-Kia.ino, asociada por el usuario con un Kia Sportage 2005 diésel. El nombre G4JS no demuestra esa motorización; motor, combustible y ECU quedan pendientes. D6 se representa como CKP y D5 como CMP por hipótesis; un ciclo se trata como una vuelta solo para RPM de banco. Sin captura física.",
+    "evidenceRefs": ["docs/legacy-sketch-analysis.md"]
+  },
+  "requiredCapabilities": {
+    "ckpGenerator": true,
+    "cmpGenerator": true
+  },
+  "rpmRange": { "minimum": 100, "maximum": 1000 },
+  "signalProfile": {
+    "kind": "timed-units",
+    "cycleUnits": 21,
+    "cycleRevolutions": 1,
+    "ckp": {
+      "mode": "level-on",
+      "highUnitIndices": [1, 2, 6, 7, 11, 12, 17, 18]
+    },
+    "cmpHighUnitIndices": [0, 1, 2, 3, 4, 10, 11]
+  }
+}

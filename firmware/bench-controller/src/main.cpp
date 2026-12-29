@@ -77,20 +77,38 @@ void sendStatus(const char* id) {
 
 void sendInfo(const char* id, bool hello) {
   responsePrefix(id);
-  Serial.print(F("\"status\":\"ok\",\"data\":{\"deviceId\":\"ecu-bench-uno\",\"displayName\":\"ECU Bench Uno\",\"firmwareVersion\":\"0.1.0\""));
+  Serial.print(F("\"status\":\"ok\",\"data\":{\"deviceId\":\"ecu-bench-uno\",\"displayName\":\"ECU Bench Uno\",\"firmwareVersion\":\"0.4.0\""));
   if (hello) {
-    Serial.print(F(",\"protocolVersion\":1,\"capabilities\":{\"ckpGenerator\":true,\"cmpGenerator\":true,\"supportedRpmRange\":{\"minimum\":100,\"maximum\":1000}}"));
+    Serial.print(F(",\"protocolVersion\":1,\"capabilities\":{\"ckpGenerator\":true,\"cmpGenerator\":true,\"cmpChannelCount\":2,\"supportedRpmRange\":{\"minimum\":100,\"maximum\":1000}}"));
   }
   Serial.println(F("}}"));
 }
 
 void sendCapabilities(const char* id) {
   responsePrefix(id);
-  Serial.println(F("\"status\":\"ok\",\"data\":{\"ckpGenerator\":true,\"cmpGenerator\":true,\"supportedRpmRange\":{\"minimum\":100,\"maximum\":1000}}}"));
+  Serial.println(F("\"status\":\"ok\",\"data\":{\"ckpGenerator\":true,\"cmpGenerator\":true,\"cmpChannelCount\":2,\"supportedRpmRange\":{\"minimum\":100,\"maximum\":1000}}}"));
 }
 
 bool integerInRange(JsonVariantConst value, int minimum, int maximum) {
   return value.is<int>() && value.as<int>() >= minimum && value.as<int>() <= maximum;
+}
+
+bool decodeBitset(const char* encoded, uint8_t units, uint8_t* target) {
+  if (!encoded || strlen(encoded) != static_cast<size_t>((units + 3) / 4))
+    return false;
+  for (uint8_t nibbleIndex = 0; encoded[nibbleIndex] != '\0'; ++nibbleIndex) {
+    const char ch = encoded[nibbleIndex];
+    uint8_t nibble;
+    if (ch >= '0' && ch <= '9') nibble = ch - '0';
+    else if (ch >= 'a' && ch <= 'f') nibble = ch - 'a' + 10;
+    else return false;
+    for (uint8_t bit = 0; bit < 4; ++bit) {
+      const uint8_t index = nibbleIndex * 4 + bit;
+      if (index < units && (nibble & _BV(bit)))
+        target[index / 8] |= _BV(index % 8);
+    }
+  }
+  return true;
 }
 
 bool loadProfile(JsonObjectConst payload) {
@@ -107,37 +125,102 @@ bool loadProfile(JsonObjectConst payload) {
   if (minimum > maximum) return false;
 
   JsonObjectConst signal = payload["signalProfile"];
-  if (signal.size() != 2 || !signal["ckp"].is<JsonObjectConst>() ||
-      !signal["cmp"].is<JsonObjectConst>()) return false;
-  JsonObjectConst ckp = signal["ckp"];
-  JsonObjectConst cmp = signal["cmp"];
-  if (ckp.size() != 3 || cmp.size() != 3 ||
-      !integerInRange(ckp["slotsPerRevolution"], 2, SignalConfig::MAX_SLOTS) ||
-      !ckp["missingSlotIndices"].is<JsonArrayConst>() ||
-      !cmp["highSlotIndices"].is<JsonArrayConst>() ||
-      !integerInRange(cmp["cycleRevolutions"], 2, 2) ||
-      strcmp(ckp["polarity"] | "", "active-high") != 0 ||
-      strcmp(cmp["polarity"] | "", "active-high") != 0) return false;
-
   SignalConfig config;
-  config.slotsPerRevolution = ckp["slotsPerRevolution"];
-  JsonArrayConst missing = ckp["missingSlotIndices"];
-  if (missing.size() >= config.slotsPerRevolution) return false;
-  for (JsonVariantConst value : missing) {
-    if (!integerInRange(value, 0, config.slotsPerRevolution - 1)) return false;
-    const uint8_t index = value.as<uint8_t>();
-    const uint8_t mask = _BV(index % 8);
-    if (config.missing[index / 8] & mask) return false;
-    config.missing[index / 8] |= mask;
-  }
-  JsonArrayConst highs = cmp["highSlotIndices"];
-  if (highs.size() == 0) return false;
-  for (JsonVariantConst value : highs) {
-    if (!integerInRange(value, 0, config.slotsPerRevolution * 2 - 1)) return false;
-    const uint8_t index = value.as<uint8_t>();
-    const uint8_t mask = _BV(index % 8);
-    if (config.cmpHigh[index / 8] & mask) return false;
-    config.cmpHigh[index / 8] |= mask;
+  if (strcmp(signal["kind"] | "", "bitset-v1") == 0) {
+    if (signal.size() != 7 ||
+        !integerInRange(signal["cycleUnits"], 4, SignalConfig::MAX_SLOTS) ||
+        !integerInRange(signal["cycleRevolutions"], 1, 2) ||
+        !signal["ckpPulse"].is<bool>() ||
+        !signal["ckpBits"].is<const char*>() ||
+        !signal["cmpABits"].is<const char*>() ||
+        !signal["cmpBBits"].is<const char*>()) return false;
+    config.cycleUnits = signal["cycleUnits"];
+    config.cycleRevolutions = signal["cycleRevolutions"];
+    config.pulseCkp = signal["ckpPulse"].as<bool>();
+    if (!decodeBitset(signal["ckpBits"], config.cycleUnits, config.ckpHigh) ||
+        !decodeBitset(signal["cmpABits"], config.cycleUnits, config.cmpHigh) ||
+        !decodeBitset(signal["cmpBBits"], config.cycleUnits, config.cmp2High))
+      return false;
+  } else if (signal.containsKey("kind")) {
+    if (signal.size() != 5 || strcmp(signal["kind"] | "", "timed-units") != 0 ||
+        !integerInRange(signal["cycleUnits"], 2, SignalConfig::MAX_SLOTS) ||
+        !integerInRange(signal["cycleRevolutions"], 1, 2) ||
+        !signal["ckp"].is<JsonObjectConst>() ||
+        !signal["cmpHighUnitIndices"].is<JsonArrayConst>()) return false;
+    config.cycleUnits = signal["cycleUnits"];
+    config.cycleRevolutions = signal["cycleRevolutions"];
+    JsonObjectConst ckp = signal["ckp"];
+    if (ckp.size() != 2 || !ckp["mode"].is<const char*>()) return false;
+    const char* mode = ckp["mode"];
+    const bool pulse = strcmp(mode, "pulse-except") == 0;
+    if (!pulse && strcmp(mode, "level-on") != 0) return false;
+    const char* key = pulse ? "inactiveUnitIndices" : "highUnitIndices";
+    if (!ckp[key].is<JsonArrayConst>()) return false;
+    config.pulseCkp = pulse;
+    if (pulse) {
+      for (uint8_t index = 0; index < config.cycleUnits; ++index)
+        config.ckpHigh[index / 8] |= _BV(index % 8);
+    }
+    uint8_t seen[(SignalConfig::MAX_SLOTS + 7) / 8] = {};
+    JsonArrayConst indices = ckp[key];
+    if (pulse && indices.size() >= config.cycleUnits) return false;
+    if (!pulse && indices.size() == 0) return false;
+    for (JsonVariantConst value : indices) {
+      if (!integerInRange(value, 0, config.cycleUnits - 1)) return false;
+      const uint8_t index = value.as<uint8_t>();
+      const uint8_t mask = _BV(index % 8);
+      if (seen[index / 8] & mask) return false;
+      seen[index / 8] |= mask;
+      if (pulse) config.ckpHigh[index / 8] &= ~mask;
+      else config.ckpHigh[index / 8] |= mask;
+    }
+    JsonArrayConst cmpIndices = signal["cmpHighUnitIndices"];
+    for (JsonVariantConst value : cmpIndices) {
+      if (!integerInRange(value, 0, config.cycleUnits - 1)) return false;
+      const uint8_t index = value.as<uint8_t>();
+      const uint8_t mask = _BV(index % 8);
+      if (config.cmpHigh[index / 8] & mask) return false;
+      config.cmpHigh[index / 8] |= mask;
+    }
+  } else {
+    if (signal.size() != 2 || !signal["ckp"].is<JsonObjectConst>() ||
+        !signal["cmp"].is<JsonObjectConst>()) return false;
+    JsonObjectConst ckp = signal["ckp"];
+    JsonObjectConst cmp = signal["cmp"];
+    if (ckp.size() != 3 || cmp.size() != 3 ||
+        !integerInRange(ckp["slotsPerRevolution"], 2, SignalConfig::MAX_SLOTS) ||
+        !ckp["missingSlotIndices"].is<JsonArrayConst>() ||
+        !cmp["highSlotIndices"].is<JsonArrayConst>() ||
+        !integerInRange(cmp["cycleRevolutions"], 2, 2) ||
+        strcmp(ckp["polarity"] | "", "active-high") != 0 ||
+        strcmp(cmp["polarity"] | "", "active-high") != 0) return false;
+    const uint8_t slotsPerRevolution = ckp["slotsPerRevolution"];
+    config.cycleUnits = slotsPerRevolution * 2;
+    config.cycleRevolutions = 2;
+    for (uint8_t index = 0; index < config.cycleUnits; ++index)
+      config.ckpHigh[index / 8] |= _BV(index % 8);
+    JsonArrayConst missing = ckp["missingSlotIndices"];
+    if (missing.size() >= slotsPerRevolution) return false;
+    uint8_t seen[(SignalConfig::MAX_SLOTS + 7) / 8] = {};
+    for (JsonVariantConst value : missing) {
+      if (!integerInRange(value, 0, slotsPerRevolution - 1)) return false;
+      const uint8_t index = value.as<uint8_t>();
+      const uint8_t mask = _BV(index % 8);
+      if (seen[index / 8] & mask) return false;
+      seen[index / 8] |= mask;
+      config.ckpHigh[index / 8] &= ~mask;
+      const uint8_t second = index + slotsPerRevolution;
+      config.ckpHigh[second / 8] &= ~_BV(second % 8);
+    }
+    JsonArrayConst highs = cmp["highSlotIndices"];
+    if (highs.size() == 0) return false;
+    for (JsonVariantConst value : highs) {
+      if (!integerInRange(value, 0, config.cycleUnits - 1)) return false;
+      const uint8_t index = value.as<uint8_t>();
+      const uint8_t mask = _BV(index % 8);
+      if (config.cmpHigh[index / 8] & mask) return false;
+      config.cmpHigh[index / 8] |= mask;
+    }
   }
 
   SignalEngine::configure(config);
@@ -151,8 +234,8 @@ bool loadProfile(JsonObjectConst payload) {
 }
 
 void handleLine() {
-  // Zero-copy parsing keeps the input strings in `input`; 384 bytes cover the
-  // tokens of the supported profile while leaving stack space on the 2 KB Uno.
+  // Zero-copy parsing keeps strings in `input`. Editable profiles add two
+  // compact CMP range lists, so the token pool is larger than firmware 0.2.
   StaticJsonDocument<384> document;
   const DeserializationError error = deserializeJson(document, input);
   if (error) {

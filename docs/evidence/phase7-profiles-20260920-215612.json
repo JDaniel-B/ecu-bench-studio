@@ -1,0 +1,207 @@
+{
+  "kind": "usb-command-validation-not-pin-measurement",
+  "startedAtUtc": "2026-09-20T21:56:08.261644+00:00",
+  "port": "COM3",
+  "checks": [
+    {
+      "profileId": "synthetic-ckp-cmp-8-1",
+      "rpm": 100,
+      "configured": {
+        "state": "profile-loaded",
+        "profileId": "synthetic-ckp-cmp-8-1",
+        "requestedRpm": 100
+      },
+      "running": {
+        "state": "running",
+        "profileId": "synthetic-ckp-cmp-8-1",
+        "requestedRpm": 100
+      },
+      "stopped": {
+        "state": "profile-loaded",
+        "profileId": "synthetic-ckp-cmp-8-1",
+        "requestedRpm": 100
+      },
+      "result": "pass"
+    },
+    {
+      "profileId": "synthetic-ckp-cmp-8-1",
+      "rpm": 600,
+      "configured": {
+        "state": "profile-loaded",
+        "profileId": "synthetic-ckp-cmp-8-1",
+        "requestedRpm": 600
+      },
+      "running": {
+        "state": "running",
+        "profileId": "synthetic-ckp-cmp-8-1",
+        "requestedRpm": 600
+      },
+      "stopped": {
+        "state": "profile-loaded",
+        "profileId": "synthetic-ckp-cmp-8-1",
+        "requestedRpm": 600
+      },
+      "result": "pass"
+    },
+    {
+      "profileId": "synthetic-ckp-cmp-8-1",
+      "rpm": 1000,
+      "configured": {
+        "state": "profile-loaded",
+        "profileId": "synthetic-ckp-cmp-8-1",
+        "requestedRpm": 1000
+      },
+      "running": {
+        "state": "running",
+        "profileId": "synthetic-ckp-cmp-8-1",
+        "requestedRpm": 1000
+      },
+      "stopped": {
+        "state": "profile-loaded",
+        "profileId": "synthetic-ckp-cmp-8-1",
+        "requestedRpm": 1000
+      },
+      "result": "pass"
+    },
+    {
+      "profileId": "aveo-sketch-example",
+      "rpm": 100,
+      "configured": {
+        "state": "profile-loaded",
+        "profileId": "aveo-sketch-example",
+        "requestedRpm": 100
+      },
+      "running": {
+        "state": "running",
+        "profileId": "aveo-sketch-example",
+        "requestedRpm": 100
+      },
+      "stopped": {
+        "state": "profile-loaded",
+        "profileId": "aveo-sketch-example",
+        "requestedRpm": 100
+      },
+      "result": "pass"
+    },
+    {
+      "profileId": "aveo-sketch-example",
+      "rpm": 600,
+      "configured": {
+        "state": "profile-loaded",
+        "profileId": "aveo-sketch-example",
+        "requestedRpm": 600
+      },
+      "running": {
+        "state": "running",
+        "profileId": "aveo-sketch-example",
+        "requestedRpm": 600
+      },
+      "stopped": {
+        "state": "profile-loaded",
+        "profileId": "aveo-sketch-example",
+        "requestedRpm": 600
+      },
+      "result": "pass"
+    },
+    {
+      "profileId": "aveo-sketch-example",
+      "rpm": 1000,
+      "configured": {
+        "state": "profile-loaded",
+        "profileId": "aveo-sketch-example",
+        "requestedRpm": 1000
+      },
+      "running": {
+        "state": "running",
+        "profileId": "aveo-sketch-example",
+        "requestedRpm": 1000
+      },
+      "stopped": {
+        "state": "profile-loaded",
+        "profileId": "aveo-sketch-example",
+        "requestedRpm": 1000
+      },
+      "result": "pass"
+    },
+    {
+      "profileId": "g4js-sketch-example",
+      "rpm": 100,
+      "configured": {
+        "state": "profile-loaded",
+        "profileId": "g4js-sketch-example",
+        "requestedRpm": 100
+      },
+      "running": {
+        "state": "running",
+        "profileId": "g4js-sketch-example",
+        "requestedRpm": 100
+      },
+      "stopped": {
+        "state": "profile-loaded",
+        "profileId": "g4js-sketch-example",
+        "requestedRpm": 100
+      },
+      "result": "pass"
+    },
+    {
+      "profileId": "g4js-sketch-example",
+      "rpm": 600,
+      "configured": {
+        "state": "profile-loaded",
+        "profileId": "g4js-sketch-example",
+        "requestedRpm": 600
+      },
+      "running": {
+        "state": "running",
+        "profileId": "g4js-sketch-example",
+        "requestedRpm": 600
+      },
+      "stopped": {
+        "state": "profile-loaded",
+        "profileId": "g4js-sketch-example",
+        "requestedRpm": 600
+      },
+      "result": "pass"
+    },
+    {
+      "profileId": "g4js-sketch-example",
+      "rpm": 1000,
+      "configured": {
+        "state": "profile-loaded",
+        "profileId": "g4js-sketch-example",
+        "requestedRpm": 1000
+      },
+      "running": {
+        "state": "running",
+        "profileId": "g4js-sketch-example",
+        "requestedRpm": 1000
+      },
+      "stopped": {
+        "state": "profile-loaded",
+        "profileId": "g4js-sketch-example",
+        "requestedRpm": 1000
+      },
+      "result": "pass"
+    },
+    {
+      "check": "rpm-change-while-running",
+      "profileId": "g4js-sketch-example",
+      "fromRpm": 600,
+      "toRpm": 900,
+      "runningStatus": {
+        "state": "running",
+        "profileId": "g4js-sketch-example",
+        "requestedRpm": 900
+      },
+      "stoppedStatus": {
+        "state": "profile-loaded",
+        "profileId": "g4js-sketch-example",
+        "requestedRpm": 900
+      },
+      "result": "pass"
+    }
+  ],
+  "firmwareVersion": "0.2.0",
+  "result": "pass",
+  "finishedAtUtc": "2026-09-20T21:56:12.785304+00:00"
+}

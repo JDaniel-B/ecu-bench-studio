@@ -1,0 +1,53 @@
+﻿{
+  "schemaVersion": 1,
+  "id": "infiniti-fx35-pbib3459e-reference",
+  "displayName": "Infiniti FX35 · PBIB3459E aproximada",
+  "profileKind": "ckp-cmp",
+  "intendedUse": "isolated-bench-only",
+  "executionPolicy": "isolated-digital-bench",
+  "validationStatus": "experimental",
+  "vehicle": {
+    "make": "Infiniti",
+    "model": "FX35",
+    "year": 2008,
+    "engine": "VQ35DE",
+    "identificationStatus": "documented"
+  },
+  "provenance": {
+    "sourceType": "documented",
+    "description": "Patrón experimental normalizado a 60 unidades a partir del esquema PBIB3459E mostrado por el usuario y localizado en el manual de servicio Infiniti FX35. El dibujo no proporciona una tabla angular de transiciones; las posiciones son una aproximación visual para probar únicamente las salidas lógicas aisladas del Arduino y no deben enviarse directamente a una ECU.",
+    "evidenceRefs": [
+      "https://www.carmanualsonline.info/infiniti-fx35-2008-service-manual/216",
+      "docs/library-source-review.md"
+    ]
+  },
+  "requiredCapabilities": {
+    "ckpGenerator": true,
+    "cmpGenerator": true,
+    "cmpChannels": 1
+  },
+  "rpmRange": { "minimum": 100, "maximum": 1000 },
+  "signalProfile": {
+    "kind": "editable-units",
+    "cycleUnits": 60,
+    "cycleRevolutions": 2,
+    "ckpInactiveUnitIndices": [8, 9, 23, 24, 38, 39, 53, 54],
+    "cmpChannels": [
+      {
+        "id": "cmp-a",
+        "highRanges": [
+          [7, 9],
+          [10, 11],
+          [12, 13],
+          [14, 15],
+          [23, 25],
+          [26, 27],
+          [38, 40],
+          [53, 55],
+          [56, 57],
+          [58, 59]
+        ]
+      }
+    ]
+  }
+}
